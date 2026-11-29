@@ -1,13 +1,12 @@
 // ==================== BASE Y COLECCIÓN ====================
 
-use('veterinaria_db')  // obligatorio si usas un PlayGround
+use('veterinaria_db')  
 
 db.mascotas.drop()
 db.createCollection("mascotas")
 
 // ==================== CREATE ====================
 
-// creación de un documento (mascota con su dueño y consultas embebidas)
 db.mascotas.insertOne({
   nombre: "Rocky",
   especie: "Canino",
@@ -32,7 +31,7 @@ db.mascotas.insertOne({
   createdAt: new Date()
 })
 
-// creación de varios documentos
+// Crear documentos
 db.mascotas.insertMany([
   {
     nombre: "Luna", especie: "Felino", raza: "Siames", sexo: "H",
@@ -131,41 +130,33 @@ db.mascotas.insertMany([
   }
 ])
 
-// ==================== READ ====================
+// ==================== CRUD / READ ====================
 
-// todas las mascotas
 db.mascotas.find()
 
-// solo los caninos, mostrando nombre, raza y dueño (proyección)
 db.mascotas.find(
   { especie: "Canino" },
   { _id: 0, nombre: 1, raza: 1, "dueno.nombre": 1 }
 )
 
-// buscar dentro del subdocumento dueño (notación de punto)
 db.mascotas.find({ "dueno.comuna": "Providencia" })
 
-// mascotas con alguna consulta de más de $20.000 (búsqueda dentro del arreglo)
 db.mascotas.find(
   { "consultas.costo": { $gt: 20000 } },
   { _id: 0, nombre: 1, "consultas.motivo": 1, "consultas.costo": 1 }
 )
 
-// mascotas sin consultas
 db.mascotas.find({ consultas: { $size: 0 } }, { _id: 0, nombre: 1 })
 
-// cantidad de mascotas por especie
 db.mascotas.countDocuments({ especie: "Felino" })
 
-// ==================== UPDATE ====================
+// ==================== CRUD / UPDATE ====================
 
-// actualizar un campo del subdocumento dueño
 db.mascotas.updateOne(
   { nombre: "Rocky" },
   { $set: { "dueno.telefono": "+56911112222" } }
 )
 
-// agregar una consulta nueva al arreglo ($push)
 db.mascotas.updateOne(
   { nombre: "Nube" },
   { $push: { consultas: {
@@ -174,43 +165,22 @@ db.mascotas.updateOne(
   } } }
 )
 
-// modificar el costo de una consulta específica del arreglo (operador posicional $)
 db.mascotas.updateOne(
   { nombre: "Zeus", "consultas.motivo": "Revision dental" },
   { $set: { "consultas.$.costo": 32000 } }
 )
 
-// actualizar varios documentos: subir el peso de todos los felinos en 0.5 kg ($inc)
 db.mascotas.updateMany(
   { especie: "Felino" },
   { $inc: { peso: 0.5 } }
 )
 
-// ==================== DELETE ====================
+// ==================== CRUD / DELETE ====================
 
-// eliminar una consulta del arreglo ($pull)
 db.mascotas.updateOne(
   { nombre: "Max" },
   { $pull: { consultas: { motivo: "Control de cojera" } } }
 )
 
-// eliminar una mascota completa (se van también sus consultas embebidas)
 db.mascotas.deleteOne({ nombre: "Kiwi" })
 
-// ==================== REPORTE: GASTO POR MASCOTA ====================
-
-// total gastado por cada mascota, con 10% de descuento si tiene 2 o más consultas
-db.mascotas.aggregate([
-  { $project: {
-      _id: 0,
-      nombre: 1,
-      dueno: "$dueno.nombre",
-      cant_consultas: { $size: "$consultas" },
-      gasto_bruto: { $sum: "$consultas.costo" }
-  } },
-  { $addFields: {
-      descuento: { $cond: [{ $gte: ["$cant_consultas", 2] }, { $multiply: ["$gasto_bruto", 0.10] }, 0] }
-  } },
-  { $addFields: { gasto_neto: { $subtract: ["$gasto_bruto", "$descuento"] } } },
-  { $sort: { gasto_neto: -1 } }
-])
