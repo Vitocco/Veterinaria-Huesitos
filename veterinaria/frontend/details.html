@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Ficha de la mascota</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <h1 id="titulo">Ficha de la Mascota</h1>
+  <a href="index.html">⬅ Volver</a>
+
+  <h2>Datos</h2>
+  <div class="ficha" id="ficha"></div>
+
+  <h2>Consultas</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Fecha</th>
+        <th>Motivo</th>
+        <th>Veterinario</th>
+        <th>Diagnóstico</th>
+        <th>Tratamiento</th>
+        <th>Costo</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="consultaList"></tbody>
+  </table>
+  <p class="total" id="total"></p>
+
+  <h2>Agregar consulta</h2>
+  <form id="consultaForm">
+    Fecha: <input name="fecha" type="date"><br>
+    <input name="motivo" placeholder="Motivo" required><br>
+    <input name="veterinario" placeholder="Veterinario" required><br>
+    <input name="diagnostico" placeholder="Diagnóstico"><br>
+    <input name="tratamiento" placeholder="Tratamiento"><br>
+    <input name="costo" type="number" placeholder="Costo" required><br>
+    <button>Agregar</button>
+    <p id="mensaje" class="error"></p>
+  </form>
+
+  <script>
+    const API = "http://localhost:3000/api/mascotas";
+    const id = new URLSearchParams(location.search).get("id");
+
+    // Muestra la ficha completa: datos, dueño y consultas
+    function mostrar(m) {
+      document.getElementById("titulo").textContent = `🐾 ${m.nombre}`;
+
+      document.getElementById("ficha").innerHTML = `
+        <p><strong>Especie:</strong> ${m.especie} | <strong>Raza:</strong> ${m.raza || "-"}
+           | <strong>Sexo:</strong> ${m.sexo || "-"} | <strong>Peso:</strong> ${m.peso || "-"} kg</p>
+        <p><strong>Nacimiento:</strong> ${m.fechaNacimiento ? m.fechaNacimiento.slice(0, 10) : "-"}</p>
+        <p><strong>Dueño:</strong> ${m.dueno.nombre} (${m.dueno.rut})
+           | ${m.dueno.telefono || ""} | ${m.dueno.email || ""} | ${m.dueno.comuna || ""}</p>
+      `;
+
+      const tabla = document.getElementById("consultaList");
+      tabla.innerHTML = "";
+      let total = 0;
+
+      m.consultas.forEach(c => {
+        total += c.costo;
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${c.fecha.slice(0, 10)}</td>
+          <td>${c.motivo}</td>
+          <td>${c.veterinario}</td>
+          <td>${c.diagnostico || "-"}</td>
+          <td>${c.tratamiento || "-"}</td>
+          <td>$${c.costo}</td>
+          <td><button onclick="deleteConsulta('${c._id}')">🗑️</button></td>
+        `;
+        tabla.appendChild(tr);
+      });
+
+      document.getElementById("total").textContent =
+        `Total gastado: $${total} (${m.consultas.length} consultas)`;
+    }
+
+    // GET /mascotas/:id
+    async function cargar() {
+      const res = await fetch(`${API}/${id}`);
+      mostrar(await res.json());
+    }
+
+    // DELETE /mascotas/:mascotaId/consultas/:consultaId
+    async function deleteConsulta(consultaId) {
+      if (!confirm("¿Eliminar esta consulta?")) return;
+      const res = await fetch(`${API}/${id}/consultas/${consultaId}`, { method: "DELETE" });
+      mostrar(await res.json());
+    }
+
+    // POST /mascotas/:id/consultas
+    consultaForm.addEventListener("submit", async e => {
+      e.preventDefault();
+      const f = e.target;
+
+      const data = {
+        fecha: f.fecha.value || undefined,
+        motivo: f.motivo.value,
+        veterinario: f.veterinario.value,
+        diagnostico: f.diagnostico.value,
+        tratamiento: f.tratamiento.value,
+        costo: f.costo.value
+      };
+
+      const res = await fetch(`${API}/${id}/consultas`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+
+      if (res.ok) {
+        mostrar(await res.json());
+        f.reset();
+        document.getElementById("mensaje").textContent = "";
+      } else {
+        const err = await res.json();
+        document.getElementById("mensaje").textContent = err.error;
+      }
+    });
+
+    cargar();
+  </script>
+</body>
+</html>

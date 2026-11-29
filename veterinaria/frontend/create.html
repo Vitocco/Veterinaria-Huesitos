@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Nueva mascota</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <h1>Nueva Mascota</h1>
+  <a href="index.html">⬅ Volver</a>
+
+  <form id="mascotaForm">
+    <fieldset>
+      <legend>Mascota</legend>
+      <input name="nombre" placeholder="Nombre" required><br>
+      <select name="especie" required>
+        <option value="">Especie</option>
+        <option>Canino</option>
+        <option>Felino</option>
+        <option>Ave</option>
+        <option>Conejo</option>
+      </select><br>
+      <input name="raza" placeholder="Raza"><br>
+      <select name="sexo">
+        <option value="M">Macho</option>
+        <option value="H">Hembra</option>
+      </select><br>
+      Fecha de nacimiento: <input name="fechaNacimiento" type="date"><br>
+      <input name="peso" type="number" step="0.1" placeholder="Peso (kg)"><br>
+    </fieldset>
+
+    <fieldset>
+      <legend>Dueño</legend>
+      <input name="duenoNombre" placeholder="Nombre del dueño" required><br>
+      <input name="duenoRut" placeholder="RUT" required><br>
+      <input name="duenoTelefono" placeholder="Teléfono"><br>
+      <input name="duenoEmail" type="email" placeholder="Email"><br>
+      <input name="duenoComuna" placeholder="Comuna"><br>
+    </fieldset>
+
+    <button>Guardar</button>
+    <p id="mensaje" class="error"></p>
+  </form>
+
+  <script>
+    const API = "http://localhost:3000/api/mascotas";
+
+    document.getElementById("mascotaForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const f = e.target;
+
+      const data = {
+        nombre: f.nombre.value,
+        especie: f.especie.value,
+        raza: f.raza.value,
+        sexo: f.sexo.value,
+        fechaNacimiento: f.fechaNacimiento.value || undefined,
+        peso: f.peso.value || undefined,
+        dueno: {
+          nombre: f.duenoNombre.value,
+          rut: f.duenoRut.value,
+          telefono: f.duenoTelefono.value,
+          email: f.duenoEmail.value,
+          comuna: f.duenoComuna.value
+        }
+      };
+
+      const res = await fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+
+      if (res.ok) {
+        location.href = "index.html";
+      } else {
+        const err = await res.json();
+        document.getElementById("mensaje").textContent = err.error;
+      }
+    });
+  </script>
+</body>
+</html>

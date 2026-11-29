@@ -1,0 +1,47 @@
+body {
+  font-family: Arial, sans-serif;
+  max-width: 900px;
+  margin: 30px auto;
+  padding: 0 16px;
+  color: #1f2937;
+  background: #f8fafc;
+}
+
+h1 { color: #0f4c5c; }
+h2 { color: #0f4c5c; margin-top: 28px; }
+
+a { color: #0f766e; text-decoration: none; margin-right: 8px; }
+a:hover { text-decoration: underline; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: #fff;
+  margin-top: 12px;
+}
+th, td { padding: 8px 10px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+th { background: #0f4c5c; color: #fff; }
+
+form {
+  background: #fff;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+}
+fieldset { border: 1px solid #e5e7eb; border-radius: 6px; margin-bottom: 12px; }
+legend { font-weight: bold; color: #0f4c5c; }
+input, select { padding: 6px; margin: 4px 0; width: 260px; }
+
+button {
+  padding: 6px 12px;
+  border: none;
+  border-radius: 4px;
+  background: #0f766e;
+  color: #fff;
+  cursor: pointer;
+}
+button:hover { background: #115e59; }
+
+.ficha { background: #fff; padding: 12px 16px; border: 1px solid #e5e7eb; border-radius: 6px; }
+.total { font-size: 1.1em; font-weight: bold; margin-top: 10px; }
+.error { color: #b91c1c; font-weight: bold; }

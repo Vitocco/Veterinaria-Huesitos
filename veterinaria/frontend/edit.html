@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Editar mascota</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <h1>Editar Mascota</h1>
+  <a href="index.html">⬅ Volver</a>
+
+  <form id="editForm">
+    <fieldset>
+      <legend>Mascota</legend>
+      <input name="nombre" placeholder="Nombre" required><br>
+      <select name="especie" required>
+        <option>Canino</option>
+        <option>Felino</option>
+        <option>Ave</option>
+        <option>Conejo</option>
+      </select><br>
+      <input name="raza" placeholder="Raza"><br>
+      <select name="sexo">
+        <option value="M">Macho</option>
+        <option value="H">Hembra</option>
+      </select><br>
+      Fecha de nacimiento: <input name="fechaNacimiento" type="date"><br>
+      <input name="peso" type="number" step="0.1" placeholder="Peso (kg)"><br>
+    </fieldset>
+
+    <fieldset>
+      <legend>Dueño</legend>
+      <input name="duenoNombre" placeholder="Nombre del dueño" required><br>
+      <input name="duenoRut" placeholder="RUT" required><br>
+      <input name="duenoTelefono" placeholder="Teléfono"><br>
+      <input name="duenoEmail" type="email" placeholder="Email"><br>
+      <input name="duenoComuna" placeholder="Comuna"><br>
+    </fieldset>
+
+    <button>Actualizar</button>
+    <p id="mensaje" class="error"></p>
+  </form>
+
+  <script>
+    const API = "http://localhost:3000/api/mascotas";
+    const id = new URLSearchParams(location.search).get("id");
+
+    fetch(`${API}/${id}`)
+      .then(r => r.json())
+      .then(m => {
+        editForm.nombre.value = m.nombre;
+        editForm.especie.value = m.especie;
+        editForm.raza.value = m.raza || "";
+        editForm.sexo.value = m.sexo || "M";
+        editForm.fechaNacimiento.value = m.fechaNacimiento ? m.fechaNacimiento.slice(0, 10) : "";
+        editForm.peso.value = m.peso || "";
+        editForm.duenoNombre.value = m.dueno.nombre;
+        editForm.duenoRut.value = m.dueno.rut;
+        editForm.duenoTelefono.value = m.dueno.telefono || "";
+        editForm.duenoEmail.value = m.dueno.email || "";
+        editForm.duenoComuna.value = m.dueno.comuna || "";
+      });
+
+    editForm.addEventListener("submit", async e => {
+      e.preventDefault();
+
+      const data = {
+        nombre: editForm.nombre.value,
+        especie: editForm.especie.value,
+        raza: editForm.raza.value,
+        sexo: editForm.sexo.value,
+        fechaNacimiento: editForm.fechaNacimiento.value || undefined,
+        peso: editForm.peso.value || undefined,
+        dueno: {
+          nombre: editForm.duenoNombre.value,
+          rut: editForm.duenoRut.value,
+          telefono: editForm.duenoTelefono.value,
+          email: editForm.duenoEmail.value,
+          comuna: editForm.duenoComuna.value
+        }
+      };
+
+      const res = await fetch(`${API}/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data)
+      });
+
+      if (res.ok) {
+        location.href = "index.html";
+      } else {
+        const err = await res.json();
+        document.getElementById("mensaje").textContent = err.error;
+      }
+    });
+  </script>
+</body>
+</html>

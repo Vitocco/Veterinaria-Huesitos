@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Veterinaria - Mascotas</title>
+  <link rel="stylesheet" href="assets/styles.css">
+  <!-- Script externo -->
+  <script src="services/mascotas.js"></script>
+</head>
+<body>
+  <h1>🐾 Veterinaria - Mascotas</h1>
+
+  <a href="create.html">➕ Nueva mascota</a>
+
+  <p>
+    Filtrar por especie:
+    <select id="filtroEspecie" onchange="loadMascotas()">
+      <option value="">Todas</option>
+      <option>Canino</option>
+      <option>Felino</option>
+      <option>Ave</option>
+      <option>Conejo</option>
+    </select>
+  </p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Nombre</th>
+        <th>Especie</th>
+        <th>Raza</th>
+        <th>Dueño</th>
+        <th>Consultas</th>
+        <th>Acciones</th>
+      </tr>
+    </thead>
+    <tbody id="mascotaList"></tbody>
+  </table>
+</body>
+</html>

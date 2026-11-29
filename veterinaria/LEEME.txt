@@ -1,0 +1,12 @@
+VETERINARIA - MongoDB + Node.js + Express + Mongoose
+
+1. Datos iniciales (en VS Code, con la extension de MongoDB conectada):
+   abre mongosh/crud_veterinaria.mongodb.js y ejecutalo (boton Play).
+   Crea la base veterinaria_db con la coleccion mascotas.
+
+2. Backend (terminal dentro de la carpeta backend):
+   - En .env reemplaza TuPassword por la contraseña de admindb
+   - npm install
+   - node app.js   -> debe decir "MongoDB conectado"
+
+3. Abre http://localhost:3000 en el navegador.
