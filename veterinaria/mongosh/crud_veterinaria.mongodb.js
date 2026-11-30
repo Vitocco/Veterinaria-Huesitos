@@ -2,7 +2,6 @@
 
 use('veterinaria_db')  
 
-db.mascotas.drop()
 db.createCollection("mascotas")
 
 // ==================== CREATE ====================
@@ -31,7 +30,6 @@ db.mascotas.insertOne({
   createdAt: new Date()
 })
 
-// Crear documentos
 db.mascotas.insertMany([
   {
     nombre: "Luna", especie: "Felino", raza: "Siames", sexo: "H",
@@ -130,27 +128,60 @@ db.mascotas.insertMany([
   }
 ])
 
-// ==================== CRUD / READ ====================
+// ==================== READ ====================
 
 db.mascotas.find()
 
-db.mascotas.find(
-  { especie: "Canino" },
-  { _id: 0, nombre: 1, raza: 1, "dueno.nombre": 1 }
-)
+db.mascotas.findOne()
+
+db.mascotas.find({ especie: "Canino" })
+
+db.mascotas.find({ sexo: { $eq: "H" } })
+
+db.mascotas.find({ especie: { $ne: "Canino" } })
 
 db.mascotas.find({ "dueno.comuna": "Providencia" })
 
-db.mascotas.find(
-  { "consultas.costo": { $gt: 20000 } },
-  { _id: 0, nombre: 1, "consultas.motivo": 1, "consultas.costo": 1 }
-)
+db.mascotas.find({ "consultas.veterinario": "Dra. Valentina Torres" })
 
-db.mascotas.find({ consultas: { $size: 0 } }, { _id: 0, nombre: 1 })
+db.mascotas.find({ "consultas.costo": { $gt: 20000 } })
 
-db.mascotas.countDocuments({ especie: "Felino" })
+db.mascotas.find({ peso: { $gte: 5, $lte: 20 } })
 
-// ==================== CRUD / UPDATE ====================
+db.mascotas.find({ especie: { $in: ["Felino", "Ave"] } })
+
+db.mascotas.find({ especie: { $nin: ["Canino", "Felino"] } })
+
+db.mascotas.find({
+  $and: [
+    { especie: "Canino" },
+    { peso: { $gt: 20 } }
+  ]
+})
+
+db.mascotas.find({
+  $or: [
+    { especie: "Conejo" },
+    { peso: { $lt: 3 } }
+  ]
+})
+
+db.mascotas.find({
+  $and: [
+    { $or: [{ especie: "Canino" }, { peso: { $gt: 20 } }] },
+    { "dueno.comuna": { $ne: "Providencia" } }
+  ]
+})
+
+db.mascotas.find({
+  consultas: {
+    $elemMatch: { veterinario: "Dr. Felipe Rojas", costo: { $gt: 20000 } }
+  }
+})
+
+db.mascotas.find({}).sort({ fechaNacimiento: -1 }).limit(1)
+
+// ==================== UPDATE ====================
 
 db.mascotas.updateOne(
   { nombre: "Rocky" },
@@ -159,28 +190,29 @@ db.mascotas.updateOne(
 
 db.mascotas.updateOne(
   { nombre: "Nube" },
-  { $push: { consultas: {
-      _id: new ObjectId(), fecha: new Date(), motivo: "Control general",
-      veterinario: "Dr. Sebastian Lagos", diagnostico: "Sano", tratamiento: "", costo: 14000
-  } } }
+  {
+    $push: {
+      consultas: {
+        _id: new ObjectId(), fecha: new Date(), motivo: "Control general",
+        veterinario: "Dr. Sebastian Lagos", diagnostico: "Sano", tratamiento: "", costo: 14000
+      }
+    }
+  }
 )
 
 db.mascotas.updateOne(
-  { nombre: "Zeus", "consultas.motivo": "Revision dental" },
-  { $set: { "consultas.$.costo": 32000 } }
+  { nombre: "Coco" },
+  {
+    $set: {
+      especie: "Ave", raza: "Cacatua", sexo: "H",
+      dueno: { nombre: "Ana Perez", rut: "11111111-1", comuna: "Macul" },
+      consultas: []
+    },
+    $inc: { peso: 0.4 }
+  },
+  { upsert: true }
 )
 
-db.mascotas.updateMany(
-  { especie: "Felino" },
-  { $inc: { peso: 0.5 } }
-)
-
-// ==================== CRUD / DELETE ====================
-
-db.mascotas.updateOne(
-  { nombre: "Max" },
-  { $pull: { consultas: { motivo: "Control de cojera" } } }
-)
+// ==================== DELETE ====================
 
 db.mascotas.deleteOne({ nombre: "Kiwi" })
-
